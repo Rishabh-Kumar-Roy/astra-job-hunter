@@ -163,5 +163,60 @@
     "provider": "ashby",
     "board": "notion",
     "company": "Notion"
+  },
+  {
+    "provider": "greenhouse",
+    "board": "contentful",
+    "company": "Contentful"
+  },
+  {
+    "provider": "greenhouse",
+    "board": "fivetran",
+    "company": "Fivetran"
+  },
+  {
+    "provider": "greenhouse",
+    "board": "ghost",
+    "company": "Ghost"
+  },
+  {
+    "provider": "greenhouse",
+    "board": "groww",
+    "company": "Groww"
+  },
+  {
+    "provider": "greenhouse",
+    "board": "mixpanel",
+    "company": "Mixpanel"
+  },
+  {
+    "provider": "greenhouse",
+    "board": "squarespace",
+    "company": "Squarespace"
+  },
+  {
+    "provider": "ashby",
+    "board": "railway",
+    "company": "Railway"
+  },
+  {
+    "provider": "ashby",
+    "board": "render",
+    "company": "Render"
+  },
+  {
+    "provider": "ashby",
+    "board": "sanity",
+    "company": "Sanity"
+  },
+  {
+    "provider": "ashby",
+    "board": "webflow",
+    "company": "Webflow"
+  },
+  {
+    "provider": "ashby",
+    "board": "zapier",
+    "company": "Zapier"
   }
 ]
