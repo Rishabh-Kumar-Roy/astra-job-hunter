@@ -1,0 +1,14 @@
+services:
+  astra:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - CHROMA_PATH=/data/chroma
+    volumes:
+      - astra-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+volumes:
+  astra-data:

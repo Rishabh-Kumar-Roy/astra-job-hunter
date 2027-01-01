@@ -1,0 +1,22 @@
+
+{
+    "job_id": "JOB001",
+    "company": "Example Technologies",
+    "job_title": "Junior Generative AI Engineer",
+    "location": "Bangalore",
+    "work_mode": "Hybrid",
+    "minimum_experience": 1,
+    "maximum_experience": 3,
+    "minimum_salary_lpa": 12,
+    "maximum_salary_lpa": 16,
+    "required_skills": [
+        "Python",
+        "LLM",
+        "RAG",
+        "REST API",
+        "FastAPI",
+        "Docker",
+        "SQL"
+    ],
+    "job_description": "We are looking for a Generative AI Engineer with experience in Python, large language models, retrieval augmented generation, REST APIs, FastAPI, Docker and SQL. The candidate will build and maintain AI-powered backend applications."
+}

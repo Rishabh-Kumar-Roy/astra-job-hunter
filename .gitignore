@@ -1,0 +1,32 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+.env.*
+
+# Personal information
+resume.pdf
+candidate_profile.json
+candidate_preferences.json
+
+# Editor and OS
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local scan history
+job_hunter.sqlite3
+job_hunter.sqlite3-*
+automation_settings.json
+automation_settings.json.tmp
+.job_source_cache/
+
+!.env.example
+.github/workflows/

@@ -1,0 +1,11 @@
+apscheduler
+fastapi
+httpx
+numpy
+pypdf
+python-multipart
+requests
+uvicorn
+chromadb
+langgraph
+langchain-core

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: astra-job-hunter
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: ollama
+      - key: EMBED_PROVIDER
+        value: hashing
+      - key: ASTRA_API_KEY
+        generateValue: true

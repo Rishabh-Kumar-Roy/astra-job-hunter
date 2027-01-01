@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>AI Job Hunter</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="AI Job Hunter home">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span>Job Hunter<span class="brand-sub">LOCAL WORKSPACE</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span aria-hidden="true">◫</span> Overview</button>
+        <button class="nav-item" data-view="profile"><span aria-hidden="true">◎</span> My profile</button>
+        <button class="nav-item" data-view="preferences"><span aria-hidden="true">⚙</span> Preferences</button>
+        <button class="nav-item" data-view="history"><span aria-hidden="true">◷</span> Scan history</button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <div><strong>Private by default</strong><small>Resume and profile stay on this device.</small></div>
+      </div>
+      <div class="sidebar-footer">Your search, your pace.</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="current-section">Overview</strong></div>
+        <div class="topbar-right"><span class="connection-indicator"></span> Local API connected</div>
+      </header>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="view active" id="view-overview">
+        <div class="hero-row">
+          <div>
+            <p class="eyebrow">YOUR PERSONAL JOB SEARCH</p>
+            <h1>Find the roles that fit.</h1>
+            <p class="subtitle">Compare real openings with the skills and experience in your resume.</p>
+          </div>
+          <button id="scan-button" class="button button-primary button-large"><span aria-hidden="true">⌕</span> Scan jobs</button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon green">✳</span><div><span class="stat-label">Latest scan</span><strong id="stat-latest">Not yet scanned</strong><small id="stat-latest-date">Run a scan to see matches</small></div></article>
+          <article class="stat-card"><span class="stat-icon amber">↗</span><div><span class="stat-label">Jobs found</span><strong id="stat-jobs">—</strong><small>From configured public sources</small></div></article>
+          <article class="stat-card"><span class="stat-icon blue">◷</span><div><span class="stat-label">Previous scans</span><strong id="stat-scans">0</strong><small>Saved on this device</small></div></article>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">MATCHES FOR YOU</p><h2>Recommended jobs</h2></div><span id="results-source-note" class="muted-note">No scan results yet</span></div>
+        <div class="job-filters">
+          <label>Search jobs <input id="job-search" type="search" placeholder="Title, company, or location"></label>
+          <label>Work mode <select id="job-mode-filter"><option value="">Any mode</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select></label>
+          <label>Minimum score <input id="job-min-score" type="number" min="0" max="100" placeholder="Any"></label>
+          <label>Sort by <select id="job-sort"><option value="score">Compatibility</option><option value="date">Date discovered</option><option value="experience">Experience required</option></select></label>
+        </div>
+        <div id="job-results" class="job-list empty-state">
+          <div class="empty-illustration" aria-hidden="true">⌕</div>
+          <h3>Your next opportunity starts here</h3>
+          <p>Set your preferences, then scan real listings that accept candidates in India.</p>
+          <button class="button button-secondary" data-go="preferences">Set job preferences</button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">CHECK THESE DETAILS</p><h2>Needs verification</h2></div><span id="verification-count" class="muted-note">0 jobs</span></div>
+        <div id="verification-results" class="job-list empty-state"><p>No jobs need verification.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">OLDER SCANS</p><h2>Legacy results</h2></div><span id="legacy-count" class="muted-note">0 jobs</span></div>
+        <div id="legacy-results" class="job-list empty-state"><p>Old scans with no eligibility decision will appear here.</p></div>
+      </section>
+
+      
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Evidence-grounded resume tailoring</h2>
+          <p>Paste a JD. Astra classifies every skill proven / weak / missing from your indexed resume evidence, with citations. Missing skills are never invented.</p></div></div>
+          <label class="field-label" for="tailor-jd">Job description</label>
+          <textarea id="tailor-jd" rows="7" style="width:100%" placeholder="Paste the full job description here"></textarea>
+          <button id="tailor-button" class="button button-primary">Run LangGraph agent</button>
+          <pre id="tailor-output" style="white-space:pre-wrap"></pre>
+        </section>
+      <section class="view" id="view-profile">
+        <div class="page-heading"><p class="eyebrow">YOUR EXPERIENCE</p><h1>Candidate profile</h1><p class="subtitle">Upload a PDF to draft your profile, then review it before saving.</p></div>
+        <div class="panel upload-panel">
+          <div class="panel-icon">↑</div><div class="upload-copy"><h2>Upload your resume</h2><p>PDF only · text-based PDFs · up to 10 MB · processed locally with Ollama</p></div>
+          <label class="button button-secondary upload-button" for="resume-file">Choose PDF</label>
+          <input id="resume-file" type="file" accept="application/pdf,.pdf" hidden>
+        </div>
+        <div class="panel profile-editor-panel">
+          <div class="panel-heading"><div><h2>Review profile</h2><p>Make corrections before saving your candidate details.</p></div><span id="profile-state" class="state-pill">Not loaded</span></div>
+          <label class="field-label" for="profile-json">Candidate profile (JSON)</label>
+          <textarea id="profile-json" class="code-editor" spellcheck="false" rows="20" aria-describedby="profile-help"></textarea>
+          <div id="profile-help" class="field-help">Your profile is saved locally in <code>candidate_profile.json</code>. It is never sent to a hosted AI service.</div>
+          <div class="form-actions"><button id="save-profile" class="button button-primary">Save reviewed profile</button></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-preferences">
+        <div class="page-heading"><p class="eyebrow">A SEARCH THAT FITS</p><h1>Job preferences</h1><p class="subtitle">Choose the roles and conditions that matter to you.</p></div>
+        <form id="preferences-form" class="panel preferences-form">
+          <label class="field-label" for="roles">Target roles <span>Separate multiple roles with commas</span></label>
+          <input id="roles" name="roles" type="text" placeholder="GenAI Engineer, Python Developer, Backend Engineer" required>
+          <div class="form-row">
+            <div><label class="field-label" for="locations">Preferred locations <span>City or region</span></label><input id="locations" name="locations" type="text" placeholder="Pune, Bangalore"></div>
+            <div><label class="field-label" for="salary">Minimum salary <span>Annual LPA, where available</span></label><div class="salary-input"><input id="salary" name="salary" type="number" min="0" step="0.5" placeholder="12"><span>LPA</span></div></div>
+          </div>
+          <label class="field-label" for="work-mode">Work mode</label>
+          <select id="work-mode" name="work-mode"><option>Any</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+          <details class="weights-details">
+            <summary>Match score weights <span>How the score is calculated</span></summary>
+            <p class="field-help">Weights set relative importance. Components with missing data are excluded from a listing’s score coverage. The score is compatibility, not a hiring probability.</p>
+            <div id="weight-fields" class="weight-grid"></div>
+          </details>
+          <div class="form-actions"><button type="submit" class="button button-primary">Save preferences</button></div>
+        </form>
+        <section class="panel automation-panel">
+          <div class="panel-heading"><div><h2>Scheduled scans and email alerts</h2><p>Optional automation runs locally. Email uses your own SMTP account.</p></div><span id="automation-state" class="state-pill">Disabled</span></div>
+          <form id="automation-form">
+            <label class="toggle-row"><input id="daily-enabled" type="checkbox"><span><strong>Run a scan every day</strong><small>Uses your saved roles and the timezone below.</small></span></label>
+            <div class="form-row automation-fields">
+              <div><label class="field-label" for="daily-time">Daily scan time</label><input id="daily-time" type="time" value="08:00"></div>
+              <div><label class="field-label" for="daily-timezone">Timezone (IANA)</label><input id="daily-timezone" type="text" value="Asia/Kolkata" placeholder="Asia/Kolkata"></div>
+            </div>
+            <label class="toggle-row"><input id="email-enabled" type="checkbox"><span><strong>Email qualifying matches</strong><small id="smtp-state">Requires SMTP environment settings. No email is sent until enabled.</small></span></label>
+            <div class="form-row automation-fields">
+              <div><label class="field-label" for="email-threshold">Minimum match score</label><div class="salary-input"><input id="email-threshold" type="number" min="0" max="100" value="70"><span>/ 100</span></div></div>
+            </div>
+            <div class="field-help">SMTP secrets are read from the environment and are never stored in the settings file.</div>
+            <div class="form-actions"><button type="submit" class="button button-primary">Save automation settings</button></div>
+          </form>
+        </section>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="page-heading"><p class="eyebrow">YOUR SEARCH ACTIVITY</p><h1>Scan history</h1><p class="subtitle">Revisit earlier results and see which sources responded.</p></div>
+        <div id="scan-history" class="history-list empty-state"><p>No scans saved yet.</p></div>
+      </section>
+
+      <footer class="page-footer"><span>AI Job Hunter</span><span>Scores show resume compatibility, not hiring odds.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="job-dialog" class="job-dialog" aria-labelledby="dialog-title">
+    <div id="job-detail-content"></div>
+    <button id="close-dialog" class="dialog-close" aria-label="Close job details">×</button>
+  </dialog>
+</body>
+</html>

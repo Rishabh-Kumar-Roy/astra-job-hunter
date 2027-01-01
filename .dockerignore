@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.job_source_cache
+.chroma
+*.sqlite3
+.env
+resume.pdf
+candidate_profile.json
+candidate_preferences.json
+automation_settings.json
