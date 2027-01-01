@@ -165,6 +165,13 @@ def is_job_relevant(job, candidate, preferences, match=None):
     cand_years = candidate.get("total_experience_years")
     if cand_years is None:
         cand_years = infer_experience_years(candidate)
+    # Title seniority gate: Senior/Lead/Staff/Principal/Architect titles are
+    # not entry roles even when JD experience extraction fails.
+    title_low = str(job.get("job_title") or "").lower()
+    if cand_years is not None and float(cand_years) < 3 and any(
+        w in title_low for w in ("senior", "lead ", "staff ", "principal", "architect", "sr.", "sr ")
+    ):
+        return False, "seniority_mismatch"
     job_min = job.get("minimum_experience")
     if cand_years is not None and job_min is not None and float(job_min) > float(cand_years) + 1:
         return False, "experience_requirement_too_high"
