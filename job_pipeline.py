@@ -30,7 +30,7 @@ class JobScanPipeline:
         fetched_jobs = []
         provider_statuses = []
         source_errors = []
-        for provider in self.providers:
+        def _run_provider(provider):
             name = getattr(provider, "name", provider.__class__.__name__)
             try:
                 jobs = provider.search(roles=roles, country="IN")
@@ -39,21 +39,23 @@ class JobScanPipeline:
                 partial_errors = list(getattr(provider, "last_errors", []) or [])
                 from_cache = bool(getattr(provider, "last_cache_hit", False))
                 fetched_count = getattr(provider, "last_fetched_count", len(jobs))
-                provider_statuses.append({
-                    "source": name,
+                return ({"source": name,
                     "status": "partial" if partial_errors else "cached" if from_cache and jobs else "success" if jobs else "no_results",
-                    "fetched": fetched_count,
-                    "normalized": len(jobs),
-                    "error": "; ".join(str(error) for error in partial_errors) if partial_errors else None,
-                })
-                source_errors.extend(str(error) for error in partial_errors)
-                fetched_jobs.extend(jobs)
+                    "fetched": fetched_count, "normalized": len(jobs),
+                    "error": "; ".join(str(e) for e in partial_errors) if partial_errors else None},
+                    jobs, [str(e) for e in partial_errors])
             except Exception as exc:
                 LOGGER.warning("Job source %s failed (%s)", name, type(exc).__name__)
                 message = str(exc) or type(exc).__name__
-                provider_statuses.append({"source": name, "status": "failed", "fetched": 0, "error": message})
-                source_errors.append(f"{name}: {message}")
+                return ({"source": name, "status": "failed", "fetched": 0,
+                         "error": message}, [], [f"{name}: {message}"])
 
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            for status, jobs, errors in pool.map(_run_provider, self.providers):
+                provider_statuses.append(status)
+                fetched_jobs.extend(jobs)
+                source_errors.extend(errors)
         successful = sum(item["status"] in {"success", "partial", "cached", "no_results"} for item in provider_statuses)
         total_fetched = sum(item["fetched"] for item in provider_statuses)
         total_normalized = len(fetched_jobs)

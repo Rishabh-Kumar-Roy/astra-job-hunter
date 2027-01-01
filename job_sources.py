@@ -22,7 +22,7 @@ HIMALAYAS_SEARCH_URL = "https://himalayas.app/jobs/api/search"
 REMOTIVE_JOBS_URL = "https://remotive.com/api/remote-jobs"
 ARBEITNOW_JOBS_URL = "https://www.arbeitnow.com/api/job-board-api"
 JOBICY_JOBS_URL = "https://jobicy.com/api/jobs"
-REQUEST_TIMEOUT_SECONDS = 20
+REQUEST_TIMEOUT_SECONDS = 10
 SOURCE_CACHE_DIR = Path(__file__).resolve().parent / ".job_source_cache"
 DEFAULT_OFFICIAL_ATS_BOARDS = [
     {"provider": "greenhouse", "board": "canonical", "company": "Canonical"},
