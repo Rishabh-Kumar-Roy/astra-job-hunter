@@ -152,6 +152,16 @@ def is_job_relevant(job, candidate, preferences, match=None):
         # also overlap with kernel, QA, frontend, data, or infrastructure roles.
         return False, "role_not_relevant"
 
+    # Generic Software Engineer titles need AI/Python evidence in the JD,
+    # otherwise widening target roles floods results with unrelated SWE roles.
+    _title_low = str(job.get("job_title") or "").lower()
+    if "software engineer" in _title_low and not re.search(
+            r"\b(ai|ml|python|llm|genai|generative|machine learning|backend|data)\b", _title_low):
+        _desc = str(job.get("job_description") or job.get("description") or "").lower()
+        _req = {normalize_skill(x) for x in (job.get("required_skills") or [])}
+        if not (_req & {"python", "llm", "generative ai", "machine learning", "rag", "fastapi"}
+                or re.search(r"\b(python|llm|generative ai|rag|machine learning)\b", _desc)):
+            return False, "role_not_relevant"
     location_ok, location_reason = _location_matches_preferences(job, preferences)
     if not location_ok:
         return False, location_reason
@@ -173,7 +183,7 @@ def is_job_relevant(job, candidate, preferences, match=None):
     ):
         return False, "seniority_mismatch"
     job_min = job.get("minimum_experience")
-    if cand_years is not None and job_min is not None and float(job_min) > float(cand_years) + 1:
+    if cand_years is not None and job_min is not None and float(job_min) > float(cand_years) + 2:
         return False, "experience_requirement_too_high"
     if (
         match.get("seniority_matched") is False

@@ -181,7 +181,7 @@ def create_app(
             "graduation_year": 2025, "cgpa": "7.85/10"}],
           "certifications": [], "achievements": [], "inferred_skills": []}),
         (preferences_path, "ASTRA_PREFERENCES_JSON",
-         {"target_roles": ["AI Engineer", "Generative AI Engineer"],
+         {"target_roles": ["AI Engineer", "Generative AI Engineer", "LLM Engineer", "Python Developer", "Software Engineer", "Machine Learning Engineer", "AI Automation Engineer"],
           "preferred_locations": ["Pune", "Bangalore", "Remote"],
           "minimum_salary_lpa": 10, "work_mode": "Any", "maximum_experience_years": 3}),
     ):
@@ -191,6 +191,16 @@ def create_app(
             except ValueError:
                 _value = _default
             Path(_path).write_text(json.dumps(_value), encoding="utf-8")
+    # Migrate the old 2-role seeded preferences to the wider phase-1 set.
+    try:
+        _prefs = json.loads(Path(preferences_path).read_text(encoding="utf-8"))
+        if _prefs.get("target_roles") == ["AI Engineer", "Generative AI Engineer"]:
+            _prefs["target_roles"] = ["AI Engineer", "Generative AI Engineer",
+                "LLM Engineer", "Python Developer", "Software Engineer",
+                "Machine Learning Engineer", "AI Automation Engineer"]
+            Path(preferences_path).write_text(json.dumps(_prefs), encoding="utf-8")
+    except Exception:
+        pass
     local_data = LocalJsonStore(profile_path, preferences_path)
     scan_store = ScanStore(database_path)
     pipeline = JobScanPipeline(source=job_source, store=scan_store, providers=job_providers)

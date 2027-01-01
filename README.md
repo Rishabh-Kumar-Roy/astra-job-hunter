@@ -5,12 +5,15 @@ classified proven / weak / missing from retrieved resume evidence, tailored
 bullets are built only from cited resume excerpts, and missing skills become
 an honest gap list — never invented claims.
 
-Local-first FastAPI service + dashboard, ChromaDB RAG over your resume, a
+Hosted free at https://astra-job-hunter.onrender.com plus local-first FastAPI service + dashboard, ChromaDB RAG over your resume, a
 LangGraph tailoring agent, and job discovery from companies' own public ATS
-boards (33 verified Greenhouse/Ashby/Lever boards) plus Himalayas, Remotive,
+boards (44 verified Greenhouse/Ashby/Lever boards (20 priority boards on hosted free tier)) plus Himalayas, Remotive,
 Arbeitnow and Jobicy. No LinkedIn scraping. Hybrid LLM providers: local
 Ollama by default, or Gemini / Groq / any OpenAI-compatible endpoint via
 environment variables, so it also runs on weaker computers.
+
+## Use it tomorrow (hosted)
+Open https://astra-job-hunter.onrender.com (first load may take 30-50s, free tier sleep), click **Scan jobs**, review Eligible then Needs verification, open **View match**, use **Apply** links. Paste a LinkedIn/Naukri job-alert email into the alert panel to score those jobs — Astra never scrapes LinkedIn/Naukri and never asks for a Gmail password. Paste any JD into the tailoring panel for proven/weak/missing skills.
 
 ## Quick start
 

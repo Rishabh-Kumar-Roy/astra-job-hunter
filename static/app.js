@@ -96,7 +96,7 @@ async function loadProfile() {
   try {
     state.profile = await api("/candidate/profile");
     $("#profile-json").value = JSON.stringify(state.profile, null, 2);
-    $("#profile-state").textContent = "Loaded locally";
+    $("#profile-state").textContent = "Loaded";
     $("#profile-state").classList.add("saved");
   } catch (error) {
     state.profile = { ...emptyProfile };
@@ -181,7 +181,7 @@ function renderJobCard(item) {
         <div><button class="job-title-button" data-open-job>${title}</button><p class="job-company">${company}</p></div>
         <div class="match-badge">${scoreLabel(score)}${score == null ? "" : "%"}<small>${escapeHTML(eligibilityState(item))}</small></div>
       </div>
-      <div class="job-meta"><span>⌖ ${escapeHTML(job.location || "Location not listed")}</span><span>◷ ${escapeHTML(job.employment_type || "Type not listed")}</span><span>＄ ${escapeHTML(salary)}</span></div>
+      <div class="job-meta"><span>⌖ ${escapeHTML(job.location || "Location not listed")}</span><span>◷ ${escapeHTML(job.employment_type || "Type not listed")}</span><span>Experience: ${job.minimum_experience == null && job.maximum_experience == null ? "not listed" : job.minimum_experience != null && job.maximum_experience != null ? `${escapeHTML(job.minimum_experience)}–${escapeHTML(job.maximum_experience)} yrs` : job.minimum_experience != null ? `${escapeHTML(job.minimum_experience)}+ yrs` : `up to ${escapeHTML(job.maximum_experience)} yrs`}</span><span>＄ ${escapeHTML(salary)}</span></div>
       <div class="skill-row">${skillChips(match.matched_skills || [])}${(match.missing_skills || []).slice(0, 4).map((skill) => `<span class="skill-chip missing">Missing: ${escapeHTML(skill)}</span>`).join("")}</div>
       <div class="job-card-footer"><span class="source-label">Source: ${escapeHTML(sourceNames.join(", ") || "Unknown")}${match.evidence_coverage_ratio != null ? ` · ${Math.round(match.evidence_coverage_ratio * 100)}% score coverage` : ""}</span>
         <div class="card-actions"><button class="text-button" data-open-job>View match</button>${applicationURL ? `<a class="text-button" href="${escapeHTML(applicationURL)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>` : ""}</div>
@@ -387,7 +387,7 @@ async function runScan() {
   button.disabled = true;
   button.innerHTML = '<span aria-hidden="true">◌</span> Scanning… 0s';
   const started = Date.now();
-  const timer = setInterval(() => { button.innerHTML = '<span aria-hidden="true">◌</span> Scanning… ' + Math.round((Date.now()-started)/1000) + 's (33 company boards + sources)'; }, 1000);
+  const timer = setInterval(() => { button.innerHTML = '<span aria-hidden="true">◌</span> Scanning… ' + Math.round((Date.now()-started)/1000) + 's (44 company boards + sources)'; }, 1000);
   try {
     await api("/jobs/scan/start", { method: "POST" });
     let scan = null;
@@ -434,9 +434,9 @@ async function saveProfile() {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile),
     });
     $("#profile-json").value = JSON.stringify(state.profile, null, 2);
-    $("#profile-state").textContent = "Saved locally";
+    $("#profile-state").textContent = "Saved";
     $("#profile-state").classList.add("saved");
-    notice("Reviewed candidate profile saved locally.");
+    notice("Reviewed candidate profile saved.");
   } catch (error) { notice(error.message, "error"); }
 }
 
@@ -456,7 +456,7 @@ async function savePreferences(event) {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(preferences),
     });
     renderWeights({ ...DEFAULT_WEIGHTS, ...(state.preferences.scoring_weights || {}) });
-    notice("Job preferences saved locally.");
+    notice("Job preferences saved.");
   } catch (error) { notice(error.message, "error"); }
 }
 
@@ -487,7 +487,7 @@ async function uploadResume(file) {
   const form = new FormData();
   form.append("file", file);
   try {
-    notice("Reading PDF and extracting a draft profile with local Ollama…", "warning");
+    notice("Reading PDF and extracting a draft profile…", "warning");
     const response = await api("/resume/upload", { method: "POST", body: form });
     $("#profile-json").value = JSON.stringify(response.profile, null, 2);
     $("#profile-state").textContent = "Review draft";
@@ -555,5 +555,24 @@ document.getElementById('tailor-button')?.addEventListener('click', async () => 
       'Missing: ' + d.missing_skills.join(', ') + '\n\n' +
       'Tailored bullets (cited):\n' + d.tailored_bullets.join('\n') + '\n\n' +
       'Learning plan:\n' + d.learning_plan.map(x => '- ' + x.skill + ': ' + x.action).join('\n');
+  } catch (e) { out.textContent = 'Error: ' + e.message; }
+});
+
+// Alert-mail ingest panel
+document.getElementById('alert-button')?.addEventListener('click', async () => {
+  const out = document.getElementById('alert-output');
+  const text = document.getElementById('alert-text').value.trim();
+  if (text.length < 20) { out.textContent = 'Paste the full alert email text first.'; return; }
+  out.textContent = 'Parsing alert jobs...';
+  try {
+    const r = await fetch('/jobs/ingest-alert', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text, source:'alert-email'})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Ingest failed');
+    out.innerHTML = '<p><strong>' + d.parsed + ' job(s) parsed</strong> — scored against your profile:</p>' +
+      d.results.map(x => '<div class="job-card"><strong>' + escapeHTML(x.job.job_title) + '</strong> · ' +
+        Math.round(x.match.match_score || 0) + '% · ' + (x.relevant ? 'relevant' : 'filtered: ' + escapeHTML(x.filter_reason || '')) +
+        (x.job.apply_url ? ' · <a href="' + escapeHTML(x.job.apply_url) + '" target="_blank" rel="noopener noreferrer">Open / apply ↗</a>' : '') +
+        '</div>').join('');
   } catch (e) { out.textContent = 'Error: ' + e.message; }
 });
