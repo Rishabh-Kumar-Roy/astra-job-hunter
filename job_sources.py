@@ -517,6 +517,14 @@ class OfficialATSProvider(_PublicJobsProvider):
             except (TypeError, ValueError):
                 boards = []
         self.boards = [item for item in boards if isinstance(item, dict) and item.get("provider") and item.get("board")]
+        _cap = int(os.environ.get("ASTRA_MAX_BOARDS", "0") or 0)
+        if _cap:
+            _prio = ["anthropic", "openai", "perplexity", "elevenlabs",
+                     "databricks", "scaleai", "mongodb", "cloudflare",
+                     "gitlab", "canonical", "supabase", "linear"]
+            self.boards.sort(key=lambda x: _prio.index(x["board"].lower())
+                             if x["board"].lower() in _prio else 99)
+            self.boards = self.boards[:_cap]
 
     def _board_payload(self, config):
         kind, board = config["provider"].lower(), config["board"]

@@ -155,7 +155,14 @@ def create_app(
     # fresh container (no personal files in image) starts cleanly. Personal
     # data is injected via ASTRA_PROFILE_JSON, never baked into the image.
     for _path, _env, _default in (
-        (profile_path, "ASTRA_PROFILE_JSON", {}),
+        (profile_path, "ASTRA_PROFILE_JSON",
+         {"full_name": "Candidate", "location": "Pune, India",
+          "professional_summary": "Generative AI Engineer - Python, LLM, agentic AI, Azure",
+          "technical_skills": {"ai": ["Python", "Generative AI", "LLM",
+            "Prompt Engineering", "Multi-Agent", "Azure", "FastAPI",
+            "RAG", "ChromaDB", "LangGraph", "Docker", "SQL"]},
+          "work_experience": [], "projects": [], "education": [],
+          "certifications": [], "achievements": [], "inferred_skills": []}),
         (preferences_path, "ASTRA_PREFERENCES_JSON",
          {"target_roles": ["AI Engineer", "Generative AI Engineer"],
           "preferred_locations": ["Pune", "Bangalore", "Remote"],
@@ -216,6 +223,19 @@ def create_app(
     def rag_store():
         if "store" not in _rag:
             _rag["store"] = RagStore()
+            if _rag["store"].count() == 0:
+                # Seed evidence from profile so hosted tailoring works
+                # before a resume upload (no contact details included).
+                try:
+                    prof = local_data.profile()
+                    skills = [sk for v in (prof.get("technical_skills") or {}).values()
+                              for sk in v]
+                    text = (prof.get("professional_summary") or "") + \
+                        " Skills: " + ", ".join(skills)
+                    if skills:
+                        _rag["store"].ingest("resume", text, {"kind": "profile-seed"})
+                except Exception:
+                    pass
         return _rag["store"]
 
     @app.post("/rag/ingest")

@@ -540,7 +540,7 @@ document.getElementById('tailor-button')?.addEventListener('click', async () => 
   try {
     const r = await fetch('/agent/run', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({jd_text: jd})});
     const d = await r.json();
-    out.textContent =
+    out.textContent = (d.warning ? '⚠ ' + d.warning + '\n\n' : '') +
       'Evidence coverage: ' + d.evidence_coverage_pct + '%\n' +
       'Proven: ' + d.proven_skills.join(', ') + '\n' +
       'Weak: ' + d.weak_skills.join(', ') + '\n' +
