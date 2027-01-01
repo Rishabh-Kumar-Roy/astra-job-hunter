@@ -47,6 +47,10 @@ class RagAskRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=20)
 
 
+class AlertIngestRequest(BaseModel):
+    text: str = Field(min_length=10, max_length=50000)
+    source: str = "alert-email"
+
 class TailorRequest(BaseModel):
     jd_text: str = Field(min_length=20)
     resume_source: str = "resume"
@@ -345,6 +349,39 @@ def create_app(
 
     _scan_state = {"status": "idle", "result": None, "error": None,
                    "started_at": None}
+
+    @app.post("/jobs/ingest-alert")
+    def ingest_alert(payload: AlertIngestRequest):
+        """Phase 1: parse LinkedIn/Naukri job-alert email text (pasted or
+        forwarded) into scored jobs. No scraping, no Gmail credentials in
+        Astra; alert emails are the legal delivery channel."""
+        import re as _re
+        candidate = local_data.profile()
+        preferences = local_data.preferences()
+        urls = _re.findall(r"https?://[^\s<>\"']+", payload.text)
+        lines = [l.strip() for l in payload.text.splitlines() if l.strip()]
+        jobs, seen = [], set()
+        for i, line in enumerate(lines):
+            if _re.search(r"\b(engineer|developer|scientist)\b", line, _re.I) and len(line) < 120:
+                title = _re.sub(r"\s+", " ", line).strip(" -•")
+                if title.lower() in seen:
+                    continue
+                seen.add(title.lower())
+                context = " ".join(lines[i:i + 4])
+                url = next((u for u in urls if "linkedin" in u or "naukri" in u), urls[0] if urls else "")
+                jobs.append({"job_title": title, "company": "From alert",
+                             "location": "Remote" if "remote" in context.lower() else "",
+                             "description": context, "apply_url": url,
+                             "source": payload.source})
+        from job_matcher import calculate_job_match, is_job_relevant
+        results = []
+        for job in jobs[:30]:
+            match = calculate_job_match(candidate, preferences, job)
+            relevant, reason = is_job_relevant(job, candidate, preferences, match)
+            results.append({"job": job, "match": match,
+                            "relevant": relevant, "filter_reason": reason})
+        results.sort(key=lambda r: r["match"].get("match_score", 0), reverse=True)
+        return {"parsed": len(results), "results": results}
 
     @app.post("/jobs/scan/start")
     def scan_start():
