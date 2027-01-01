@@ -6,7 +6,11 @@ services:
     healthCheckPath: /health
     envVars:
       - key: LLM_PROVIDER
-        value: ollama
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: EMBED_PROVIDER
         value: hashing
       # No ASTRA_API_KEY: dashboard JS does not send a key, so enabling

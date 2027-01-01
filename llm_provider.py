@@ -20,7 +20,9 @@ import numpy as np
 import requests
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama").lower()
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "").lower() or (
+    "groq" if os.environ.get("GROQ_API_KEY")
+    else "gemini" if os.environ.get("GEMINI_API_KEY") else "ollama")
 EMBED_PROVIDER = os.environ.get("EMBED_PROVIDER", "ollama").lower()
 LLM_MODEL = os.environ.get("OLLAMA_MODEL", "qwen3:1.7b")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "all-minilm")
@@ -80,7 +82,7 @@ def generate(prompt: str) -> tuple[str, str]:
         key = os.environ.get("GEMINI_API_KEY")
         if not key:
             raise ProviderError("GEMINI_API_KEY not set")
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+        model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
         r = requests.post(
             "https://generativelanguage.googleapis.com/v1beta/"
             f"models/{model}:generateContent",
@@ -96,7 +98,7 @@ def generate(prompt: str) -> tuple[str, str]:
         if LLM_PROVIDER == "groq":
             key = os.environ.get("GROQ_API_KEY")
             base = "https://api.groq.com/openai/v1"
-            model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+            model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")  # llama-3.3 removed from Groq free Aug 2026
         else:
             key = os.environ.get("OPENAI_API_KEY")
             base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
