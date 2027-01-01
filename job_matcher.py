@@ -160,6 +160,14 @@ def is_job_relevant(job, candidate, preferences, match=None):
     if expected_salary is not None and maximum_salary is not None and maximum_salary < expected_salary:
         return False, "salary_below_minimum"
     match = match or calculate_job_match(candidate, preferences, job)
+    # Hard experience gate: a JD demanding 5-10 years must never rank for a
+    # 1-year candidate just because skills overlap.
+    cand_years = candidate.get("total_experience_years")
+    if cand_years is None:
+        cand_years = infer_experience_years(candidate)
+    job_min = job.get("minimum_experience")
+    if cand_years is not None and job_min is not None and float(job_min) > float(cand_years) + 1:
+        return False, "experience_requirement_too_high"
     if (
         match.get("seniority_matched") is False
         and match.get("job_seniority") in {"senior", "lead", "principal", "architect"}

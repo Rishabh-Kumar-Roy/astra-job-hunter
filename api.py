@@ -161,12 +161,16 @@ def create_app(
           "technical_skills": {"ai": ["Python", "Generative AI", "LLM",
             "Prompt Engineering", "Multi-Agent", "Azure", "FastAPI",
             "RAG", "ChromaDB", "LangGraph", "Docker", "SQL"]},
-          "work_experience": [], "projects": [], "education": [],
+          "work_experience": [{"job_title": "Project Engineer - Generative AI",
+            "company": "Wipro", "start_date": "2025-11", "end_date": "present",
+            "description": "Six-agent PR-to-PO workflow PoC on Azure AI Foundry; Python LLM prompt engineering structured JSON multi-agent"}],
+          "total_experience_years": 1.1,
+          "projects": [], "education": [],
           "certifications": [], "achievements": [], "inferred_skills": []}),
         (preferences_path, "ASTRA_PREFERENCES_JSON",
          {"target_roles": ["AI Engineer", "Generative AI Engineer"],
           "preferred_locations": ["Pune", "Bangalore", "Remote"],
-          "minimum_salary_lpa": 10, "work_mode": "Any"}),
+          "minimum_salary_lpa": 10, "work_mode": "Any", "maximum_experience_years": 3}),
     ):
         if not Path(_path).exists():
             try:
