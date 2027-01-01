@@ -169,7 +169,6 @@ def is_job_relevant(job, candidate, preferences, match=None):
     maximum_salary = job.get("maximum_salary_lpa")
     if expected_salary is not None and maximum_salary is not None and maximum_salary < expected_salary:
         return False, "salary_below_minimum"
-    match = match or calculate_job_match(candidate, preferences, job)
     # Hard experience gate: a JD demanding 5-10 years must never rank for a
     # 1-year candidate just because skills overlap.
     cand_years = candidate.get("total_experience_years")
@@ -179,12 +178,18 @@ def is_job_relevant(job, candidate, preferences, match=None):
     # not entry roles even when JD experience extraction fails.
     title_low = str(job.get("job_title") or "").lower()
     if cand_years is not None and float(cand_years) < 3 and any(
-        w in title_low for w in ("senior", "lead ", "staff ", "principal", "architect", "sr.", "sr ")
+        w in title_low for w in ("senior", "lead ", "staff", "principal", "architect", "sr.", "sr ", "intermediate")
     ):
         return False, "seniority_mismatch"
     job_min = job.get("minimum_experience")
     if cand_years is not None and job_min is not None and float(job_min) > float(cand_years) + 2:
         return False, "experience_requirement_too_high"
+    # Expensive scoring only when a seniority signal may reject the job;
+    # pipeline scores survivors itself. This keeps hosted scans fast.
+    if match is None:
+        _desc_low = str(job.get("job_description") or job.get("description") or "").lower()
+        match = calculate_job_match(candidate, preferences, job) if re.search(
+            r"\b(senior|lead|principal|architect|staff)\b", _desc_low) else {}
     if (
         match.get("seniority_matched") is False
         and match.get("job_seniority") in {"senior", "lead", "principal", "architect"}
