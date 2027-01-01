@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import hashlib
 import os
+import logging
 import re
+
+LOGGER = logging.getLogger(__name__)
 
 import numpy as np
 import requests
@@ -141,9 +144,10 @@ def answer_question(store: RagStore, question: str, top_k: int = 5) -> dict:
     try:
         text, backend = generate(prompt)
         return {"answer": text, "citations": citations, "backend": backend}
-    except Exception:
+    except Exception as exc:
+        LOGGER.warning("LLM generate failed: %s", exc)
         extractive = " ".join(
             f"[{i + 1}] {h['text'][:280]}" for i, h in enumerate(hits[:3])
         )
         return {"answer": extractive, "citations": citations,
-                "backend": "extractive-fallback"}
+                "backend": "extractive-fallback", "llm_error": str(exc)[:200]}
