@@ -12,7 +12,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: ASTRA_MAX_BOARDS
-        value: "12"
+        value: "20"
       - key: EMBED_PROVIDER
         value: hashing
       # No ASTRA_API_KEY: dashboard JS does not send a key, so enabling
