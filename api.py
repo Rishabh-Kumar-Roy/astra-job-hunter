@@ -257,8 +257,16 @@ def create_app(
                     prof = local_data.profile()
                     skills = [sk for v in (prof.get("technical_skills") or {}).values()
                               for sk in v]
-                    text = (prof.get("professional_summary") or "") + \
-                        " Skills: " + ", ".join(skills)
+                    parts = [prof.get("professional_summary") or "",
+                             "Skills: " + ", ".join(skills)]
+                    for role in prof.get("work_experience", []):
+                        parts.append(f"{role.get('job_title','')} at {role.get('company','')}: "
+                                     + " ".join(role.get("responsibilities", [])))
+                    for proj in prof.get("projects", []):
+                        parts.append(f"Project {proj.get('name','')}: {proj.get('description','')}")
+                    for edu in prof.get("education", []):
+                        parts.append(f"Education: {edu.get('degree','')} {edu.get('institution','')}")
+                    text = "\n".join(parts)
                     if skills:
                         _rag["store"].ingest("resume", text, {"kind": "profile-seed"})
                 except Exception:
