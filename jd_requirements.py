@@ -127,7 +127,7 @@ def extract_education_requirement(text: str) -> Dict[str, Any]:
 
     # 2. Master's check
     master_match = re.search(
-        r"\b(?:must have|requires?|minimum)?\s*(?:a\s+)?(master(?:'s)?|ms|m\.tech|mtech)\b(?:\s+in\s+([^\n\.;]+))?",
+        r"\b(?:must have|requires?|minimum)\s+(?:a\s+)?(master(?:'s)?|ms|m\.tech|mtech)\b(?:\s+in\s+([^\n\.;]+))?|\b(master(?:'s)?)\s+(?:degree|in)\b",
         lowered
     )
     if master_match:

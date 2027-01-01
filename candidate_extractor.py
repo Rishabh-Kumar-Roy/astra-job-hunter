@@ -227,26 +227,15 @@ RESUME:
 {resume_text}
 """
 
-    response = requests.post(
-        f"{OLLAMA_URL.rstrip('/')}/api/generate",
-        json={
-            "model": OLLAMA_MODEL,
-            "prompt": prompt,
-            "format": "json",
-            "stream": False,
-            "think": False,
-            "options": {
-                "temperature": 0
-            }
-        },
-        timeout=180
-    )
-
-    response.raise_for_status()
-
-    result = response.json()
-
-    profile = validate_candidate_profile(json.loads(result["response"]))
+    # Hosted: use configured provider (Groq free) instead of local Ollama.
+    from llm_provider import generate as _gen
+    text, _backend = _gen(prompt)
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        text = text[4:] if text.lower().startswith("json") else text
+    start, end = text.find("{"), text.rfind("}")
+    profile = validate_candidate_profile(json.loads(text[start:end + 1]))
     profile["resume_grounding"] = build_resume_grounding(profile, resume_text)
     return profile
 
