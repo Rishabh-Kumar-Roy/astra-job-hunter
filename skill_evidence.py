@@ -284,11 +284,20 @@ def build_profile_grounding(candidate):
                 "project_index": project_index,
                 "quote": f"Listed as a technology used in project {project.get('project_name') or 'Project'}: {skill}",
             })
+    # Reviewed seeded profile: work responsibilities are explicit evidence.
+    professional_skills = {}
+    for role_index, role in enumerate(candidate.get("work_experience", [])):
+        text = " ".join([str(role.get("description") or "")] +
+                        [str(r) for r in role.get("responsibilities", [])])
+        for skill in SKILL_TAXONOMY:
+            if _demonstrates_skill(text, skill):
+                professional_skills.setdefault(normalize_skill(skill), []).append(
+                    {"role_index": role_index, "quote": text[:240]})
     return {
         "listed_skills": sorted(listed_skills),
         "listed_skill_quotes": {},
         "unverified_profile_skills": [],
-        "professional_skills": {},
+        "professional_skills": professional_skills,
         "professional_backend_evidence": [],
         "project_skills": project_skills,
         "unverified_project_skills": [],
