@@ -9,5 +9,5 @@ services:
         value: ollama
       - key: EMBED_PROVIDER
         value: hashing
-      - key: ASTRA_API_KEY
-        generateValue: true
+      # No ASTRA_API_KEY: dashboard JS does not send a key, so enabling
+      # the guard would 401 every UI call. Demo data only on free tier.
