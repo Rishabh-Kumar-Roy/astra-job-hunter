@@ -517,7 +517,7 @@ class OfficialATSProvider(_PublicJobsProvider):
             except (TypeError, ValueError):
                 boards = []
         self.boards = [item for item in boards if isinstance(item, dict) and item.get("provider") and item.get("board")]
-        _cap = int(os.environ.get("ASTRA_MAX_BOARDS", "0") or 0)
+        _cap = int(os.environ.get("ASTRA_MAX_BOARDS", "12") or 12)
         if _cap:
             _prio = ["anthropic", "openai", "perplexity", "elevenlabs",
                      "databricks", "scaleai", "mongodb", "cloudflare",
