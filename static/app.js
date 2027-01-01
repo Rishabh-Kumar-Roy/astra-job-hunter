@@ -389,7 +389,15 @@ async function runScan() {
   const started = Date.now();
   const timer = setInterval(() => { button.innerHTML = '<span aria-hidden="true">◌</span> Scanning… ' + Math.round((Date.now()-started)/1000) + 's (33 company boards + sources)'; }, 1000);
   try {
-    const scan = await api("/jobs/scan", { method: "POST" });
+    await api("/jobs/scan/start", { method: "POST" });
+    let scan = null;
+    for (let i = 0; i < 180; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      const st = await api("/jobs/scan/status");
+      if (st.status === "done") { scan = st.result; break; }
+      if (st.status === "error") throw new Error(st.error || "Scan failed");
+    }
+    if (!scan) throw new Error("Scan still running after 15 minutes; check Scan history later.");
     const summary = scan.summary || {};
     // The POST response keeps `results` backward-compatible as eligible-only;
     // include persisted verification/legacy categories for the dashboard.

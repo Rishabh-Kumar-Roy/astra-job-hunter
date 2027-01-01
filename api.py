@@ -339,6 +339,36 @@ def create_app(
     def update_candidate_preferences(preferences: PreferencesUpdate):
         return local_data.save_preferences(preferences)
 
+    _scan_state = {"status": "idle", "result": None, "error": None,
+                   "started_at": None}
+
+    @app.post("/jobs/scan/start")
+    def scan_start():
+        """Background scan: hosted proxies time out long requests."""
+        if _scan_state["status"] == "running":
+            return {"status": "running"}
+        import threading, time as _time
+        _scan_state.update(status="running", result=None, error=None,
+                           started_at=_time.time())
+        def _run():
+            try:
+                _scan_state["result"] = scan_jobs()
+                _scan_state["status"] = "done"
+            except Exception as exc:
+                _scan_state["error"] = str(getattr(exc, "detail", exc))
+                _scan_state["status"] = "error"
+        threading.Thread(target=_run, daemon=True).start()
+        return {"status": "running"}
+
+    @app.get("/jobs/scan/status")
+    def scan_status():
+        import time as _time
+        elapsed = (round(_time.time() - _scan_state["started_at"])
+                   if _scan_state["started_at"] else 0)
+        return {"status": _scan_state["status"], "elapsed_seconds": elapsed,
+                "error": _scan_state["error"],
+                "result": _scan_state["result"] if _scan_state["status"] == "done" else None}
+
     @app.post("/jobs/scan")
     def scan_jobs():
         candidate = local_data.profile()
